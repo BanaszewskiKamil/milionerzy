@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Milionerzy – Jak dobrze znasz Kamila?</title>
+<title>Jak dobrze znasz Kamila? – Quiz</title>
 <style>
   :root {
     --bg1: #020617;
@@ -82,9 +82,9 @@
   #game { display: none; }
   #game.active {
     display: grid;
-    grid-template-columns: 1fr 260px;
+    grid-template-columns: 1fr;
     gap: 24px; padding: 20px 28px;
-    max-width: 1200px; margin: 0 auto;
+    max-width: 900px; margin: 0 auto;
   }
   .play { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
 
@@ -112,7 +112,6 @@
     border-radius: 999px; padding: 8px 14px; cursor: pointer;
   }
   .chip.danger { border-color: var(--orange); color: #ffd28a; }
-  #ladderToggle { display: none; }
 
   .q-area { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 22px; }
   .q-meta { text-align: center; color: var(--muted); font-size: 14px; letter-spacing: .5px; }
@@ -174,32 +173,9 @@
   .answer.wrong .letter { color: #fff; }
   @keyframes blink { 50% { filter: brightness(1.6); } }
 
-  /* drabinka wygranych */
-  .ladder {
-    background: linear-gradient(180deg, rgba(12,33,112,.85), rgba(3,10,36,.92));
-    border: 2px solid rgba(127,156,220,.5); border-radius: 16px;
-    padding: 12px 10px; align-self: start; position: sticky; top: 20px;
-  }
-  .ladder h3 { text-align: center; font-size: 13px; color: var(--muted); letter-spacing: 1px; margin-bottom: 8px; text-transform: uppercase; }
-  .ladder ol { list-style: none; display: flex; flex-direction: column; gap: 2px; }
-  .ladder li {
-    display: flex; justify-content: space-between; padding: 4px 12px; border-radius: 6px;
-    font-size: 14px; color: #f7b955; font-variant-numeric: tabular-nums;
-  }
-  .ladder li .n { color: var(--muted); width: 26px; }
-  .ladder li.safe { color: #fff; font-weight: 700; }
-  .ladder li.done { opacity: .55; }
-  .ladder li.current { background: linear-gradient(90deg, #fbbf24, var(--orange)); color: #1a1000; font-weight: 800; opacity: 1; }
-  .ladder li.current .n { color: #1a1000; }
-  .ladder-close { display: none; }
 
   .chip.score { cursor: default; border-color: var(--gold); }
   .chip.score b { color: var(--gold); }
-  .ladder li { color: var(--muted); }
-  .ladder li.ok { color: #4ade80; font-weight: 700; }
-  .ladder li.bad { color: #f87171; font-weight: 700; }
-  .ladder li.current { color: #1a1000; }
-  #game.active { grid-template-columns: 1fr 160px; }
   .mistakes { max-width: 520px; width: 100%; text-align: left; display: flex; flex-direction: column; gap: 10px; }
   .mistakes h3 { color: var(--muted); font-size: 15px; text-align: center; }
   .mistake { background: rgba(6,18,58,.7); border: 1px solid rgba(127,156,220,.35); border-radius: 12px; padding: 10px 14px; font-size: 14px; line-height: 1.5; }
@@ -210,13 +186,6 @@
   /* ---------- TELEFON ---------- */
   @media (max-width: 820px) {
     #game.active { grid-template-columns: 1fr; padding: 14px 12px 24px; }
-    #ladderToggle { display: inline-block; }
-    .ladder {
-      display: none; position: fixed; inset: 60px 16px auto 16px; z-index: 20;
-      max-height: calc(100vh - 80px); overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,.7);
-    }
-    .ladder.open { display: block; }
-    .ladder-close { display: block; margin: 10px auto 2px; }
     .answers { grid-template-columns: 1fr; gap: 10px; }
     .answers.two { grid-template-columns: 1fr 1fr; }
     .hex { --cut: 18px; }
@@ -225,7 +194,7 @@
     .lifeline { width: 56px; height: 38px; font-size: 13px; }
   }
 
-  /* konfetti przy wygranej */
+  /* konfetti przy komplecie punktów */
   .confetti { position: fixed; top: -20px; width: 10px; height: 16px; pointer-events: none; animation: fall linear forwards; z-index: 50; }
   @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
 </style>
@@ -234,7 +203,7 @@
 
 <!-- ======== START ======== -->
 <section id="start" class="screen center active">
-  <div class="logo"><div><span class="small">KTO ZOSTANIE</span><span class="big">MILIONEREM</span><span class="small">edycja: Kamil</span></div></div>
+  <div class="logo"><div><span class="small">WIELKI QUIZ</span><span class="big">KAMIL</span><span class="small">ABCD · TAK/NIE</span></div></div>
   <h1>Jak dobrze znasz <em>Kamila?</em></h1>
   <div class="rules" id="rules"></div>
   <button class="btn" id="startBtn">Zagraj</button>
@@ -247,7 +216,6 @@
       <div class="lifelines" id="lifelines"></div>
       <div class="top-right">
         <span class="chip score" id="score"></span>
-        <button class="chip" id="ladderToggle">📋 Postęp</button>
       </div>
     </div>
 
@@ -259,11 +227,6 @@
     </div>
   </div>
 
-  <aside class="ladder" id="ladder">
-    <h3>Postęp</h3>
-    <ol id="ladderList"></ol>
-    <button class="chip ladder-close" id="ladderClose">Zamknij</button>
-  </aside>
 </section>
 
 <!-- ======== KONIEC ======== -->
@@ -370,7 +333,7 @@ function show(id) {
 /* ---------- START ---------- */
 $("rules").innerHTML =
   `Przed Tobą <b>${QUESTIONS.length} pytań</b> o Kamila – ABCD oraz TAK/NIE, w losowej kolejności.<br>
-   Za każdą dobrą odpowiedź dostajesz <b>1 punkt</b>. Pomyłka nie kończy gry – lecisz dalej!<br>
+   Za każdą dobrą odpowiedź dostajesz <b>1 punkt</b>. Pomyłka? Trudno – lecisz do następnego pytania!<br>
    Masz <b>${LIFELINES} koła ratunkowe 50:50</b> (usuwają dwie błędne odpowiedzi, jedno na pytanie).`;
 
 $("startBtn").onclick = startGame;
@@ -420,7 +383,6 @@ function renderQuestion() {
   });
 
   renderLifelines();
-  renderLadder();
 }
 
 /* ---------- KOŁA RATUNKOWE ---------- */
@@ -467,7 +429,6 @@ function choose(btn) {
     if (isRight) points++;
     results[idx] = { q, ok: isRight, chosen: q.a[+btn.dataset.orig] };
     $("score").innerHTML = `⭐ <b>${points}</b> pkt`;
-    renderLadder();
 
     setTimeout(() => {
       idx++;
@@ -477,21 +438,8 @@ function choose(btn) {
   }, REVEAL_DELAY);
 }
 
-/* ---------- POSTĘP ---------- */
-function renderLadder() {
-  $("ladderList").innerHTML = deck.map((q, i) => {
-    const r = results[i];
-    const cls = [i === idx && !r ? "current" : "", r ? (r.ok ? "ok" : "bad") : ""].join(" ");
-    const mark = r ? (r.ok ? "✓" : "✗") : (i === idx ? "▶" : "");
-    return `<li class="${cls}"><span class="n">${i + 1}</span><span>${mark}</span></li>`;
-  }).reverse().join("");
-}
-$("ladderToggle").onclick = () => $("ladder").classList.toggle("open");
-$("ladderClose").onclick = () => $("ladder").classList.remove("open");
-
 /* ---------- KONIEC ---------- */
 function endGame() {
-  $("ladder").classList.remove("open");
   const total = deck.length;
   const ratio = points / total;
   let title, msg;

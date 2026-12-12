@@ -1,6 +1,6 @@
-# Milionerzy – Jak dobrze znasz Kamila? 🏆
+# Jak dobrze znasz Kamila? 🏆
 
-Quiz w stylu „Milionerów”: pytania ABCD i TAK/NIE, 3 koła ratunkowe 50:50, drabinka wygranych do 1 000 000 zł i progi gwarantowane.
+Quiz w stylu „Milionerów”: pytania ABCD i TAK/NIE w losowej kolejności, 3 koła ratunkowe 50:50, 1 punkt za każdą dobrą odpowiedź. Zła odpowiedź nie kończy gry.
 
 ## Jak wrzucić na GitHub Pages
 
@@ -21,8 +21,6 @@ Wszystko jest na górze sekcji `<script>` w `index.html`, w tablicy `QUESTIONS`:
 ```
 
 - `correct` to numer poprawnej odpowiedzi liczony **od 0** (0 = pierwsza, 1 = druga…).
-- Odpowiedzi w pytaniach z 4 opcjami są mieszane przy każdej grze, więc kolejność w kodzie nie ma znaczenia.
+- Pytania i odpowiedzi są mieszane przy każdej grze, więc kolejność w kodzie nie ma znaczenia.
 - `img: "img/plik.jpg"` dodaje zdjęcie do pytania.
-- `keepOrder: true` – nie mieszaj odpowiedzi (np. Tak/Nie, liczby).
-- Kwoty na drabince same dopasowują się do liczby pytań.
 - Przy pytaniach z 2 odpowiedziami 50:50 jest wyłączone.
