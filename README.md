@@ -15,14 +15,16 @@ Quiz w stylu „Milionerów”: pytania ABCD i TAK/NIE w losowej kolejności, 3 
 
 ## Jak edytować pytania
 
-Wszystko jest na górze sekcji `<script>` w `index.html`, w tablicy `QUESTIONS`:
+- 📋 **[PYTANIA.md](PYTANIA.md)** – lista wszystkich pytań z zaznaczonymi poprawnymi odpowiedziami ✅
+- ✏️ **[pytania.js](pytania.js)** – plik, z którego czyta gra. Edytujesz go bezpośrednio na GitHubie (ikona ołówka):
 
 ```js
-{ q: "Jak ma na imię pies Kamila?",
-  a: ["Kira", "Lira", "Kora", "Nela"], correct: 0 },
+{ q: "Ile tatuaży ma Kamil?",
+  a: ["3", "4", "5", "6"],
+  correct: "6" },
 ```
 
-- `correct` to numer poprawnej odpowiedzi liczony **od 0** (0 = pierwsza, 1 = druga…).
-- Pytania i odpowiedzi są mieszane przy każdej grze, więc kolejność w kodzie nie ma znaczenia.
-- `img: "img/plik.jpg"` dodaje zdjęcie do pytania.
-- Przy pytaniach z 2 odpowiedziami 50:50 jest wyłączone.
+- `correct` to tekst poprawnej odpowiedzi – musi być wpisany dokładnie tak jak w `a`.
+- `img: "img/plik.jpg"` dodaje zdjęcie, `wrongMsg: "..."` – śmieszny komunikat po złej odpowiedzi.
+- Pytania i odpowiedzi są mieszane przy każdej grze. Przy pytaniach z 2 odpowiedziami 50:50 jest wyłączone.
+- Po zmianach na telefonie odśwież stronę w karcie incognito, bo przeglądarka potrafi trzymać starą wersję.

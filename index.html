@@ -244,140 +244,17 @@
   <button class="btn" id="againBtn">Zagraj ponownie</button>
 </section>
 
+<script src="pytania.js?v=3"></script>
 <script>
-/* =========================================================
-   PYTANIA – tu wszystko edytujesz
-   q        – treść pytania
-   a        – odpowiedzi (2 albo 4)
-   correct  – numer poprawnej odpowiedzi w tablicy a (liczone od 0!)
-   img      – (opcjonalnie) ścieżka do zdjęcia, np. "img/zjarus.jpg"
-   wrongMsg – (opcjonalnie) śmieszny komunikat pokazywany po złej odpowiedzi
-   Kolejność pytań i odpowiedzi jest losowana przy każdej grze,
-   więc w kodzie poprawna może zawsze stać na pierwszym miejscu.
-   ========================================================= */
-const QUESTIONS = [
-  { q: "Jak brzmi pełne imię i nazwisko Kamila?",
-    a: ["Kamil Banasiewicz-Banaszewski", "Kamil Banaszewski", "Kamil Banaszkiewicz", "Kamil Banaszkiewicz-Banaszewski"], correct: 0 },
-
-  { q: "Jak ma na imię pies Kamila?",
-    a: ["Kira", "Lira", "Kora", "Nela"], correct: 0 },
-
-  { q: "Jaki jest ulubiony sport Kamila?",
-    a: ["Siatkówka", "Koszykówka", "Piłka nożna", "Pływanie"], correct: 0 },
-
-  { q: "Gdyby nie w Polsce, to w jakim kraju Kamil chciałby mieszkać?",
-    a: ["Chorwacja", "Francja", "Anglia", "Niemcy"], correct: 0 },
-
-  { q: "Jak nazywa się ten pluszak?", img: "img/zjarus.jpg",
-    a: ["Zjaruś", "Bobby", "Marlay", "Zielarz"], correct: 0 },
-
-  { q: "Jaki jest ulubiony tasiemiec, który Kamil oglądał?",
-    a: ["One Piece", "Naruto", "Dragon Ball", "Attack on Titan"], correct: 1 },
-
-  { q: "Na jakiej dzielnicy mieszka Kamil?",
-    a: ["Rembertów", "Wesoła", "Ochota", "Bielany"], correct: 0 },
-
-  { q: "Jakiego koloru oczy ma Kamil?",
-    a: ["Czarne", "Brązowe", "Szare", "Niebieskie"], correct: 1 },
-
-  { q: "Czy Kamil kiedyś miał kota?",
-    a: ["Tak", "Nie"], correct: 1 },
-
-  { q: "Czy Kamil miał kiedyś farbowane włosy?",
-    a: ["Tak", "Nie"], correct: 1 },
-
-  { q: "Jakie jest ulubione zwierzę Kamila?",
-    a: ["Szop", "Małpa", "Ryba", "Pies"], correct: 0 },
-
-  { q: "Co Kamil by wybrał?",
-    a: ["Oceanarium", "Zoo"], correct: 0 },
-
-  { q: "Co Kamil by wybrał?",
-    a: ["Herbata", "Kawa"], correct: 0 },
-
-  { q: "Którego alkoholu Kamil nie trawi?",
-    a: ["Whisky", "Piwo", "Wódka", "Wino"], correct: 2 },
-
-  { q: "Jaka jest ulubiona nowa bajka Disneya Kamila?",
-    a: ["Między nami żywiołami", "Encanto", "Życzenie", "Vaiana 2"], correct: 0 },
-
-  { q: "Wysłałaś Kamilowi quiz z Percy'ego Jacksona. Kto wyszedł jego patronem?",
-    a: ["Atena", "Posejdon", "Apollo", "Hermes"], correct: 0 },
-
-  { q: "Ile tatuaży ma Kamil?",
-    a: ["3", "4", "5", "6"], correct: 3 },
-
-  { q: "Jaka jest ulubiona książka Kamila?",
-    a: ["Mały Książę", "Hobbit", "Harry Potter i Kamień Filozoficzny", "Wiedźmin: Ostatnie życzenie"], correct: 0 },
-
-  { q: "Jaka jest ulubiona piosenka Kamila?",
-    a: ["Falling in Love with You", "Perfect", "Someone Like You", "All of Me"], correct: 0 },
-
-  /* ---------- nowe pytania ---------- */
-  { q: "Co Kamil zrobiłby z milionem złotych?",
-    a: ["Kupiłby szopa na własność", "Zbudowałby basen olimpijski", "Kupiłby zapas herbaty na 100 lat", "Kupiłby serwerownię"], correct: 0 },
-
-  { q: "Które auto wybrałby Kamil?",
-    a: ["Chevrolet Camaro", "Ford Mustang", "Dodge Challenger", "Nissan Skyline GT-R"], correct: 0 },
-
-  { q: "Jaki jest najgorszy tekst na podryw, jakiego użyłby Kamil?",
-    a: ["„Jesteś jak moja sunia, nie mogę przestać o Tobie myśleć”", "„Czy umiesz pływać? Bo ja jestem ratownikiem”", "„Masz Wi-Fi? Bo czuję połączenie”", "„Słuchaj, jestem ratownikiem, masz mokro? Zadzwoń 601 100 100”"], correct: 0 },
-
-  { q: "Gdyby Kamil był zwierzęciem, to jakim?",
-    a: ["Szopem", "Leniwcem", "Delfinem", "Chomikiem w kołowrotku"], correct: 0 },
-
-  { q: "Czy Kamil śpiewa pod prysznicem?",
-    a: ["Nie", "Tak"], correct: 0,
-    wrongMsg: "Pod prysznicem? Przecież każdy wie, że Kamil ma wannę! 🛁" },
-
-  { q: "Czy Kamil kiedyś zasnął na zajęciach?",
-    a: ["Tak", "Nie"], correct: 0 },
-
-  { q: "Co Kamil najczęściej krzyczy na basenie?",
-    a: ["„Zejdź z murka!”", "„Nie biegamy!”", "„Głowa nad wodą!”", "„Czepek!”"], correct: 0 },
-
-  { q: "Co Kamil zrobi, gdy dziecko na lekcji pływania boi się wody?",
-    a: ["Powie, że lepiej, żeby bało się jego niż wody", "Wskoczy pierwszy, żeby pokazać", "Przekupi je naklejką", "Da makaron i powie „dasz radę”"], correct: 0 },
-
-  { q: "Jakie emoji Kamil wysyła najczęściej?",
-    a: ["☺️", "🥰", "🤗", "😁"], correct: 0 },
-
-  { q: "Gdyby Kamil był kobietą na 1 dzień, czego obawiałby się najbardziej?",
-    a: ["Tworzenia niepotrzebnej gównoburzy", "Braku ptaszka", "Okresu", "Noszenia stanika z miseczką A albo bycia płaską"], correct: 0 },
-
-  { q: "Jaką rolę miałby Kamil w horrorze?",
-    a: ["To on okazuje się mordercą", "Ten, co ginie pierwszy", "Ten, co przeżywa", "Ten, co mówi „rozdzielmy się”"], correct: 0 },
-
-  { q: "Czy Kamil kiedyś przegrał w grze z dzieckiem?",
-    a: ["Tak", "Nie"], correct: 0 },
-
-  { q: "Czy Kamil kiedyś udawał chorobę, żeby gdzieś nie iść?",
-    a: ["Tak", "Nie"], correct: 0 },
-
-  { q: "Co Kamil zrobiłby, gdyby gęś ukradła mu kanapkę?",
-    a: ["Gonił ją przez cały park", "Negocjował", "Oddał jej też picie ze strachu", "Napisał skargę do ratusza"], correct: 0 },
-
-  { q: "Gdyby Kamil był kotem, co zrzucałby ze stołu?",
-    a: ["Wszystko, patrząc Ci w oczy", "Szklanki", "Długopisy", "Twój telefon"], correct: 0 },
-
-  { q: "Czy Kamil kiedyś przegrał kłótnię z drzwiami „pchać/ciągnąć”?",
-    a: ["Tak", "Nie"], correct: 0 },
-
-  { q: "Czy Kamil kiedyś śmiał się z własnego żartu, zanim go skończył?",
-    a: ["Tak", "Nie"], correct: 0 },
-
-  { q: "Ile spółgłosek jest w nazwisku „Banasiewicz-Banaszewski”?",
-    a: ["13", "11", "12", "14"], correct: 0 },
-
-  { q: "Kto jest ulubionym aktorem Kamila?",
-    a: ["Adam Sandler", "Jim Carrey", "Ryan Reynolds", "Kevin Hart"], correct: 0 },
-
-  { q: "Który film z Adamem Sandlerem Kamil obejrzałby po raz dziesiąty?",
-    a: ["50 pierwszych randek", "Duże dzieci", "Klik: I robisz, co chcesz", "Happy Gilmore"], correct: 0 },
-
-  { q: "Kto jest ulubionym bohaterem Marvela Kamila?",
-    a: ["Deadpool", "Spider-Man", "Iron Man", "Thor"], correct: 0 },
-];
+/* Pytania są w pliku pytania.js (czytelna lista: PYTANIA.md).
+   Pole correct może być tekstem poprawnej odpowiedzi albo jej numerem. */
+QUESTIONS.forEach(q => {
+  if (typeof q.correct === "string") {
+    const i = q.a.indexOf(q.correct);
+    if (i === -1) console.warn("Brak poprawnej odpowiedzi w a:", q.q);
+    q.correct = i === -1 ? 0 : i;
+  }
+});
 
 
 /* ---------- USTAWIENIA ---------- */
