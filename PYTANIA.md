@@ -1,8 +1,12 @@
 # Baza pytań – Jak dobrze znasz Kamila?
 
-✅ = poprawna odpowiedź. Pytań: 40.
+✅ = poprawna odpowiedź. Pytań: 51 (42 losowanych + 9 w bloku finałowym).
 
-Żeby coś zmienić, edytuj plik [`pytania.js`](pytania.js) (pole `correct` to tekst poprawnej odpowiedzi).
+Żeby coś zmienić, edytuj plik [`pytania.js`](pytania.js) (pole `correct` to tekst poprawnej odpowiedzi, `"*"` = każda jest dobra).
+
+## Pytania losowane
+
+Kolejność pytań i odpowiedzi jest losowana przy każdej grze.
 
 ### 1. Jak brzmi pełne imię i nazwisko Kamila?
 
@@ -162,7 +166,7 @@
 - ✅ **Nie**
 - Tak
 
-_Komunikat przy złej odpowiedzi: Pod prysznicem? Przecież każdy wie, że Kamil ma wannę! 🛁_
+_Komunikat po złej odpowiedzi: Pod prysznicem? Przecież każdy wie, że Kamil ma wannę! 🛁_
 
 ### 25. Czy Kamil kiedyś zasnął na zajęciach?
 
@@ -265,4 +269,84 @@ _Komunikat przy złej odpowiedzi: Pod prysznicem? Przecież każdy wie, że Kami
 - Spider-Man
 - Iron Man
 - Thor
+
+### 41. Jak nazywa się samica konia?
+
+- Krowa
+- ✅ **Klacz**
+- Koniczka
+- Kobyłka
+
+### 42. Ile stopni ma suma kątów w trójkącie?
+
+- 90
+- ✅ **180**
+- 360
+- Zależy od trójkąta
+
+## Blok finałowy
+
+Te pytania są zawsze na końcu, jedno po drugim, w tej kolejności.
+
+### 43. Ankieta: Jak rozpoznać alkoholika? Udzielenie 3 odpowiedzi twierdzących oznacza, że masz problem z alkoholem. Jesteś gotowa?
+
+- ✅ **Tak**
+
+_Komunikat po dobrej odpowiedzi: To była pierwsza odpowiedź twierdząca 😏_
+
+### 44. Czy Kamil chciałby, żebyś zdobyła komplet punktów?
+
+- ✅ **Tak**
+- Nie
+
+_Komunikat po dobrej odpowiedzi: Druga odpowiedź twierdząca… 🍷_
+
+### 45. Czy Kamil zrobił ten quiz tylko po to, żeby zobaczyć, jak dobrze go znasz?
+
+- ✅ **Tak**
+- Nie
+
+_Komunikat po dobrej odpowiedzi: Trzecia odpowiedź twierdząca. No to mamy problem 🍻😂_
+
+### 46. Czy Kamil wkurzy się, gdy nie zdobędziesz maksa?
+
+- ✅ **Tak**
+- Nie
+
+### 47. Czy Kamil i tak Ci wybaczy?
+
+- ✅ **Tak**
+- Nie
+
+### 48. Czy następne pytanie będzie najważniejsze w całym quizie?
+
+- ✅ **Tak**
+- Nie
+
+### 49. Ile wynosi 0! (zero silnia)?
+
+- 0
+- ✅ **1**
+- Nieskończoność
+- Nie istnieje
+
+### 50. Skoro jesteśmy przy 1… Ile spotkań z Kamilem chciałabyś na początek?
+
+- ✅ **Ta jedna wystarczy**
+- ✅ **Nie dam mu wyjść z dzisiejszego spotkania**
+- ✅ **Więcej niż raz**
+- ✅ **1, ale trwające 3 dni**
+
+_Każda odpowiedź jest dobra._
+
+### 51. Czy uśmiechnęłaś się chociaż raz podczas tego quizu?
+
+- ✅ **Tak**
+- ✅ **Jeszcze jak**
+- ✅ **Zdecydowanie**
+- ✅ **Oczywiście**
+
+_Każda odpowiedź jest dobra._
+
+_Komunikat po dobrej odpowiedzi: Tak też myślałem 😏_
 

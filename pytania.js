@@ -6,6 +6,10 @@
      correct  – POPRAWNA odpowiedź, wpisana dokładnie tak jak w a
      img      – (opcjonalnie) zdjęcie, np. "img/zjarus.jpg"
      wrongMsg – (opcjonalnie) śmieszny komunikat po złej odpowiedzi
+     rightMsg – (opcjonalnie) komunikat po dobrej odpowiedzi
+     correct: "*" – każda odpowiedź jest dobra
+     final: true – pytanie z bloku finałowego: zawsze na końcu,
+                   dokładnie w kolejności z tego pliku
    Kolejność pytań i odpowiedzi jest losowana w grze.
    Czytelna lista z zaznaczonymi poprawnymi odpowiedziami: PYTANIA.md
    ========================================================= */
@@ -171,4 +175,64 @@ const QUESTIONS = [
   { q: "Kto jest ulubionym bohaterem Marvela Kamila?",
     a: ["Deadpool", "Spider-Man", "Iron Man", "Thor"],
     correct: "Deadpool" }
+  ,
+
+  { q: "Jak nazywa się samica konia?",
+    a: ["Krowa", "Klacz", "Koniczka", "Kobyłka"],
+    correct: "Klacz" },
+
+  { q: "Ile stopni ma suma kątów w trójkącie?",
+    a: ["90", "180", "360", "Zależy od trójkąta"],
+    correct: "180" },
+
+  /* =================== BLOK FINAŁOWY (zawsze na końcu, w tej kolejności) =================== */
+
+  { final: true,
+    q: "Ankieta: Jak rozpoznać alkoholika? Udzielenie 3 odpowiedzi twierdzących oznacza, że masz problem z alkoholem. Jesteś gotowa?",
+    a: ["Tak"],
+    correct: "Tak",
+    rightMsg: "To była pierwsza odpowiedź twierdząca 😏" },
+
+  { final: true,
+    q: "Czy Kamil chciałby, żebyś zdobyła komplet punktów?",
+    a: ["Tak", "Nie"],
+    correct: "Tak",
+    rightMsg: "Druga odpowiedź twierdząca… 🍷" },
+
+  { final: true,
+    q: "Czy Kamil zrobił ten quiz tylko po to, żeby zobaczyć, jak dobrze go znasz?",
+    a: ["Tak", "Nie"],
+    correct: "Tak",
+    rightMsg: "Trzecia odpowiedź twierdząca. No to mamy problem 🍻😂" },
+
+  { final: true,
+    q: "Czy Kamil wkurzy się, gdy nie zdobędziesz maksa?",
+    a: ["Tak", "Nie"],
+    correct: "Tak" },
+
+  { final: true,
+    q: "Czy Kamil i tak Ci wybaczy?",
+    a: ["Tak", "Nie"],
+    correct: "Tak" },
+
+  { final: true,
+    q: "Czy następne pytanie będzie najważniejsze w całym quizie?",
+    a: ["Tak", "Nie"],
+    correct: "Tak" },
+
+  { final: true,
+    q: "Ile wynosi 0! (zero silnia)?",
+    a: ["0", "1", "Nieskończoność", "Nie istnieje"],
+    correct: "1" },
+
+  { final: true,
+    q: "Skoro jesteśmy przy 1… Ile spotkań z Kamilem chciałabyś na początek?",
+    a: ["Ta jedna wystarczy", "Nie dam mu wyjść z dzisiejszego spotkania", "Więcej niż raz", "1, ale trwające 3 dni"],
+    correct: "*" },
+
+  { final: true,
+    q: "Czy uśmiechnęłaś się chociaż raz podczas tego quizu?",
+    a: ["Tak", "Jeszcze jak", "Zdecydowanie", "Oczywiście"],
+    correct: "*",
+    rightMsg: "Tak też myślałem 😏" }
 ];

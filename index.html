@@ -146,6 +146,7 @@
 
   .answers { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 22px; }
   .answers.two { grid-template-columns: 1fr 1fr; }
+  .answers.one { grid-template-columns: minmax(0, 360px); justify-content: center; }
   .answer {
     font: inherit; color: var(--text); border: none; cursor: pointer;
     padding: 2px; background: var(--edge); text-align: left;
@@ -192,6 +193,7 @@
     #game.active { grid-template-columns: 1fr; padding: 14px 12px 24px; }
     .answers { grid-template-columns: 1fr; gap: 10px; }
     .answers.two { grid-template-columns: 1fr 1fr; }
+    .answers.one { grid-template-columns: minmax(0, 300px); justify-content: center; }
     .hex { --cut: 18px; }
     .question-inner { padding: 20px 30px; min-height: 80px; }
     .answer-inner { padding: 13px 26px; min-height: 52px; font-size: 16px; }
@@ -244,11 +246,12 @@
   <button class="btn" id="againBtn">Zagraj ponownie</button>
 </section>
 
-<script src="pytania.js?v=3"></script>
+<script src="pytania.js?v=4"></script>
 <script>
 /* Pytania są w pliku pytania.js (czytelna lista: PYTANIA.md).
    Pole correct może być tekstem poprawnej odpowiedzi albo jej numerem. */
 QUESTIONS.forEach(q => {
+  if (q.correct === "*") { q.any = true; q.correct = 0; return; }
   if (typeof q.correct === "string") {
     const i = q.a.indexOf(q.correct);
     if (i === -1) console.warn("Brak poprawnej odpowiedzi w a:", q.q);
@@ -289,7 +292,7 @@ $("startBtn").onclick = startGame;
 $("againBtn").onclick = startGame;
 
 function startGame() {
-  deck = shuffle(QUESTIONS);
+  deck = shuffle(QUESTIONS.filter(q => !q.final)).concat(QUESTIONS.filter(q => q.final));
   idx = 0; points = 0; results = [];
   lifelinesUsed = Array(LIFELINES).fill(false);
   show("game");
@@ -321,7 +324,7 @@ function renderQuestion() {
   // odpowiedzi – zawsze losowa kolejność
   const order = shuffle(q.a.map((_, i) => i));
   const box = $("answers");
-  box.className = "answers" + (q.a.length === 2 ? " two" : "");
+  box.className = "answers" + (q.a.length === 2 ? " two" : q.a.length === 1 ? " one" : "");
   box.innerHTML = "";
   order.forEach((orig, pos) => {
     const b = document.createElement("button");
@@ -344,8 +347,8 @@ function renderLifelines() {
     const b = document.createElement("button");
     b.className = "lifeline" + (used ? " used" : "");
     b.textContent = "50:50";
-    b.title = q.a.length < 4 ? "Przy pytaniu z dwiema odpowiedziami 50:50 nie działa" : "Usuń dwie błędne odpowiedzi";
-    b.disabled = used || usedThisQ || locked || q.a.length < 4;
+    b.title = (q.a.length < 4 || q.any) ? "Przy tym pytaniu 50:50 nie działa" : "Usuń dwie błędne odpowiedzi";
+    b.disabled = used || usedThisQ || locked || q.a.length < 4 || q.any;
     b.onclick = () => fiftyFifty(i);
     box.appendChild(b);
   });
@@ -353,7 +356,7 @@ function renderLifelines() {
 
 function fiftyFifty(i) {
   const q = deck[idx];
-  if (locked || usedThisQ || lifelinesUsed[i] || q.a.length < 4) return;
+  if (locked || usedThisQ || lifelinesUsed[i] || q.a.length < 4 || q.any) return;
   const wrong = [...document.querySelectorAll(".answer")].filter(b => +b.dataset.orig !== q.correct);
   shuffle(wrong).slice(0, 2).forEach(b => { b.classList.add("hidden"); b.disabled = true; });
   lifelinesUsed[i] = true; usedThisQ = true;
@@ -371,14 +374,14 @@ function choose(btn) {
   renderLifelines();
 
   setTimeout(() => {
-    const good = buttons.find(b => +b.dataset.orig === q.correct);
+    const good = q.any ? btn : buttons.find(b => +b.dataset.orig === q.correct);
     const isRight = btn === good;
     btn.classList.remove("selected");
     good.classList.add("correct");
     if (!isRight) btn.classList.add("wrong");
     if (isRight) points++;
-    const quip = !isRight && q.wrongMsg;
-    if (quip) { $("quip").textContent = q.wrongMsg; $("quip").classList.add("show"); }
+    const quip = isRight ? q.rightMsg : q.wrongMsg;
+    if (quip) { $("quip").textContent = quip; $("quip").classList.add("show"); }
     results[idx] = { q, ok: isRight, chosen: q.a[+btn.dataset.orig] };
     $("score").innerHTML = `⭐ <b>${points}</b> pkt`;
 

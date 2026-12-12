@@ -25,6 +25,8 @@ Quiz w stylu „Milionerów”: pytania ABCD i TAK/NIE w losowej kolejności, 3 
 ```
 
 - `correct` to tekst poprawnej odpowiedzi – musi być wpisany dokładnie tak jak w `a`.
-- `img: "img/plik.jpg"` dodaje zdjęcie, `wrongMsg: "..."` – śmieszny komunikat po złej odpowiedzi.
+- `img: "img/plik.jpg"` dodaje zdjęcie, `wrongMsg` / `rightMsg` – komunikat po złej / dobrej odpowiedzi.
+- `correct: "*"` – każda odpowiedź jest dobra.
+- `final: true` – pytanie z bloku finałowego: zawsze na końcu, w kolejności z pliku.
 - Pytania i odpowiedzi są mieszane przy każdej grze. Przy pytaniach z 2 odpowiedziami 50:50 jest wyłączone.
 - Po zmianach na telefonie odśwież stronę w karcie incognito, bo przeglądarka potrafi trzymać starą wersję.
