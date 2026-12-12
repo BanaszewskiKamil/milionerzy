@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Milionerzy – Jak dobrze znasz Kamila?</title>
+<style>
+  :root {
+    --bg1: #020617;
+    --bg2: #0b1d5c;
+    --navy: #06123a;
+    --navy2: #0c2170;
+    --edge: #7f9cdc;
+    --gold: #f5c542;
+    --orange: #f59e0b;
+    --green: #16a34a;
+    --red: #dc2626;
+    --text: #f1f5ff;
+    --muted: #9fb0d9;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    color: var(--text);
+    background: radial-gradient(ellipse at 50% 0%, #1e3a9a 0%, var(--bg2) 35%, var(--bg1) 100%) fixed;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  /* świetlne promienie w tle */
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none;
+    background: repeating-conic-gradient(from 0deg at 50% -10%, rgba(120,150,255,.07) 0deg 6deg, transparent 6deg 18deg);
+  }
+
+  .screen { display: none; min-height: 100vh; position: relative; }
+  .screen.active { display: flex; }
+
+  /* ---------- EKRAN STARTOWY / KOŃCOWY ---------- */
+  .center {
+    flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 32px 20px; gap: 22px;
+  }
+  .logo {
+    width: 170px; height: 170px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: radial-gradient(circle at 35% 30%, #3b5bdb, #0b1d5c 70%);
+    border: 4px solid var(--gold);
+    box-shadow: 0 0 40px rgba(245,197,66,.45), inset 0 0 30px rgba(0,0,0,.6);
+    font-weight: 800; letter-spacing: 1px;
+    animation: pulse 3s ease-in-out infinite;
+  }
+  .logo span { display: block; }
+  .logo .big { font-size: 26px; color: var(--gold); }
+  .logo .small { font-size: 13px; color: var(--muted); }
+  @keyframes pulse { 50% { box-shadow: 0 0 70px rgba(245,197,66,.7), inset 0 0 30px rgba(0,0,0,.6); } }
+
+  h1 { font-size: clamp(26px, 6vw, 44px); line-height: 1.15; }
+  h1 em { font-style: normal; color: var(--gold); }
+  .rules {
+    max-width: 460px; color: var(--muted); line-height: 1.6; font-size: 15px;
+    background: rgba(6,18,58,.6); border: 1px solid rgba(127,156,220,.35);
+    border-radius: 14px; padding: 16px 20px;
+  }
+  .rules b { color: var(--text); }
+
+  .btn {
+    font: inherit; font-weight: 700; font-size: 18px; color: #1a1300;
+    background: linear-gradient(180deg, #ffe08a, var(--gold) 55%, #c9971c);
+    border: none; border-radius: 999px; padding: 14px 44px; cursor: pointer;
+    box-shadow: 0 6px 24px rgba(245,197,66,.35);
+    transition: transform .15s;
+  }
+  .btn:hover { transform: translateY(-2px) scale(1.03); }
+  .btn:active { transform: scale(.97); }
+
+  .prize-big { font-size: clamp(34px, 9vw, 64px); font-weight: 800; color: var(--gold); text-shadow: 0 0 30px rgba(245,197,66,.5); }
+  .end-msg { font-size: 18px; max-width: 480px; line-height: 1.5; }
+  .end-score { color: var(--muted); }
+
+  /* ---------- EKRAN GRY ---------- */
+  #game { display: none; }
+  #game.active {
+    display: grid;
+    grid-template-columns: 1fr 260px;
+    gap: 24px; padding: 20px 28px;
+    max-width: 1200px; margin: 0 auto;
+  }
+  .play { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+
+  .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .lifelines { display: flex; gap: 10px; }
+  .lifeline {
+    width: 64px; height: 42px; border-radius: 50%;
+    font: inherit; font-weight: 800; font-size: 14px; color: var(--text);
+    background: radial-gradient(circle at 50% 35%, #2a46b8, var(--navy));
+    border: 2px solid var(--edge); cursor: pointer; position: relative;
+    transition: transform .15s, opacity .2s;
+  }
+  .lifeline:hover:not(:disabled) { transform: scale(1.08); border-color: var(--gold); }
+  .lifeline:disabled { cursor: not-allowed; opacity: .4; }
+  .lifeline.used::after {
+    content: ""; position: absolute; inset: 6px 14px;
+    background:
+      linear-gradient(45deg, transparent 45%, var(--red) 45%, var(--red) 55%, transparent 55%),
+      linear-gradient(-45deg, transparent 45%, var(--red) 45%, var(--red) 55%, transparent 55%);
+  }
+  .top-right { display: flex; gap: 10px; align-items: center; }
+  .chip {
+    font: inherit; font-size: 14px; color: var(--text);
+    background: rgba(6,18,58,.7); border: 1px solid rgba(127,156,220,.5);
+    border-radius: 999px; padding: 8px 14px; cursor: pointer;
+  }
+  .chip.danger { border-color: var(--orange); color: #ffd28a; }
+  #ladderToggle { display: none; }
+
+  .q-area { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 22px; }
+  .q-meta { text-align: center; color: var(--muted); font-size: 14px; letter-spacing: .5px; }
+  .q-meta b { color: var(--gold); }
+
+  .q-img-wrap { display: flex; justify-content: center; }
+  .q-img {
+    max-height: 220px; max-width: 100%; border-radius: 14px;
+    border: 3px solid var(--edge); box-shadow: 0 8px 30px rgba(0,0,0,.5);
+  }
+  .q-img-missing {
+    padding: 22px 26px; border-radius: 14px; border: 2px dashed var(--edge);
+    color: var(--muted); font-size: 14px; text-align: center;
+  }
+  .q-img-missing .emoji { font-size: 48px; display: block; margin-bottom: 6px; }
+
+  /* sześciokątne „milionerskie” pola */
+  .hex {
+    --cut: 26px;
+    clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% 50%, calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 50%);
+  }
+  .question {
+    padding: 2px; background: var(--edge);
+    position: relative;
+  }
+  .question-inner {
+    background: linear-gradient(180deg, var(--navy2), var(--navy) 60%, #030a24);
+    padding: 26px 48px; text-align: center;
+    font-size: clamp(18px, 2.6vw, 24px); font-weight: 600; line-height: 1.35;
+    min-height: 96px; display: grid; place-items: center;
+  }
+
+  .answers { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 22px; }
+  .answers.two { grid-template-columns: 1fr 1fr; }
+  .answer {
+    font: inherit; color: var(--text); border: none; cursor: pointer;
+    padding: 2px; background: var(--edge); text-align: left;
+    transition: transform .12s, filter .2s;
+  }
+  .answer-inner {
+    display: flex; align-items: center; gap: 10px;
+    background: linear-gradient(180deg, var(--navy2), var(--navy) 60%, #030a24);
+    padding: 16px 34px; min-height: 60px; font-size: 17px; font-weight: 500;
+    transition: background .25s;
+  }
+  .answer .letter { color: var(--gold); font-weight: 800; }
+  .answer:hover:not(:disabled) { transform: scale(1.02); filter: brightness(1.25); }
+  .answer:disabled { cursor: default; }
+  .answer.hidden { visibility: hidden; }
+
+  .answer.selected { background: #ffd28a; }
+  .answer.selected .answer-inner { background: linear-gradient(180deg, #fbbf24, var(--orange) 60%, #b45309); color: #1a1000; }
+  .answer.selected .letter { color: #fff; }
+  .answer.correct { background: #bbf7d0; }
+  .answer.correct .answer-inner { background: linear-gradient(180deg, #22c55e, var(--green) 60%, #14532d); color: #fff; animation: blink .35s ease-in-out 4; }
+  .answer.correct .letter { color: #fff; }
+  .answer.wrong { background: #fecaca; }
+  .answer.wrong .answer-inner { background: linear-gradient(180deg, #ef4444, var(--red) 60%, #7f1d1d); color: #fff; }
+  .answer.wrong .letter { color: #fff; }
+  @keyframes blink { 50% { filter: brightness(1.6); } }
+
+  /* drabinka wygranych */
+  .ladder {
+    background: linear-gradient(180deg, rgba(12,33,112,.85), rgba(3,10,36,.92));
+    border: 2px solid rgba(127,156,220,.5); border-radius: 16px;
+    padding: 12px 10px; align-self: start; position: sticky; top: 20px;
+  }
+  .ladder h3 { text-align: center; font-size: 13px; color: var(--muted); letter-spacing: 1px; margin-bottom: 8px; text-transform: uppercase; }
+  .ladder ol { list-style: none; display: flex; flex-direction: column; gap: 2px; }
+  .ladder li {
+    display: flex; justify-content: space-between; padding: 4px 12px; border-radius: 6px;
+    font-size: 14px; color: #f7b955; font-variant-numeric: tabular-nums;
+  }
+  .ladder li .n { color: var(--muted); width: 26px; }
+  .ladder li.safe { color: #fff; font-weight: 700; }
+  .ladder li.done { opacity: .55; }
+  .ladder li.current { background: linear-gradient(90deg, #fbbf24, var(--orange)); color: #1a1000; font-weight: 800; opacity: 1; }
+  .ladder li.current .n { color: #1a1000; }
+  .ladder-close { display: none; }
+
+  /* ---------- TELEFON ---------- */
+  @media (max-width: 820px) {
+    #game.active { grid-template-columns: 1fr; padding: 14px 12px 24px; }
+    #ladderToggle { display: inline-block; }
+    .ladder {
+      display: none; position: fixed; inset: 60px 16px auto 16px; z-index: 20;
+      max-height: calc(100vh - 80px); overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,.7);
+    }
+    .ladder.open { display: block; }
+    .ladder-close { display: block; margin: 10px auto 2px; }
+    .answers { grid-template-columns: 1fr; gap: 10px; }
+    .answers.two { grid-template-columns: 1fr 1fr; }
+    .hex { --cut: 18px; }
+    .question-inner { padding: 20px 30px; min-height: 80px; }
+    .answer-inner { padding: 13px 26px; min-height: 52px; font-size: 16px; }
+    .lifeline { width: 56px; height: 38px; font-size: 13px; }
+  }
+
+  /* konfetti przy wygranej */
+  .confetti { position: fixed; top: -20px; width: 10px; height: 16px; pointer-events: none; animation: fall linear forwards; z-index: 50; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+</style>
+</head>
+<body>
+
+<!-- ======== START ======== -->
+<section id="start" class="screen center active">
+  <div class="logo"><div><span class="small">KTO ZOSTANIE</span><span class="big">MILIONEREM</span><span class="small">edycja: Kamil</span></div></div>
+  <h1>Jak dobrze znasz <em>Kamila?</em></h1>
+  <div class="rules" id="rules"></div>
+  <button class="btn" id="startBtn">Zagraj</button>
+</section>
+
+<!-- ======== GRA ======== -->
+<section id="game" class="screen">
+  <div class="play">
+    <div class="topbar">
+      <div class="lifelines" id="lifelines"></div>
+      <div class="top-right">
+        <button class="chip" id="ladderToggle">🏆 Wygrane</button>
+        <button class="chip danger" id="walkBtn">Rezygnuję</button>
+      </div>
+    </div>
+
+    <div class="q-area">
+      <div class="q-meta" id="qMeta"></div>
+      <div class="q-img-wrap" id="qImgWrap"></div>
+      <div class="question hex"><div class="question-inner hex" id="qText"></div></div>
+      <div class="answers" id="answers"></div>
+    </div>
+  </div>
+
+  <aside class="ladder" id="ladder">
+    <h3>Drabinka wygranych</h3>
+    <ol id="ladderList"></ol>
+    <button class="chip ladder-close" id="ladderClose">Zamknij</button>
+  </aside>
+</section>
+
+<!-- ======== KONIEC ======== -->
+<section id="end" class="screen center">
+  <h1 id="endTitle"></h1>
+  <div class="prize-big" id="endPrize"></div>
+  <p class="end-msg" id="endMsg"></p>
+  <p class="end-score" id="endScore"></p>
+  <button class="btn" id="againBtn">Zagraj ponownie</button>
+</section>
+
+<script>
+/* =========================================================
+   PYTANIA – tu wszystko edytujesz
+   q        – treść pytania
+   a        – odpowiedzi (2 albo 4)
+   correct  – numer poprawnej odpowiedzi w tablicy a (liczone od 0!)
+   img      – (opcjonalnie) ścieżka do zdjęcia, np. "img/zjarus.jpg"
+   keepOrder– (opcjonalnie) true = nie mieszaj kolejności odpowiedzi
+   Odpowiedzi w pytaniach 4-opcyjnych są losowo mieszane przy każdej grze.
+   ========================================================= */
+const QUESTIONS = [
+  { q: "Jak brzmi pełne imię i nazwisko Kamila?",
+    a: ["Kamil Banasiewicz-Banaszewski", "Kamil Banaszewski", "Kamil Banaszkiewicz", "Kamil Banaszkiewicz-Banaszewski"], correct: 0 },
+
+  { q: "Jak ma na imię pies Kamila?",
+    a: ["Kira", "Lira", "Kora", "Nela"], correct: 0 },
+
+  { q: "Jaki jest ulubiony sport Kamila?",
+    a: ["Siatkówka", "Koszykówka", "Piłka nożna", "Pływanie"], correct: 0 },
+
+  { q: "Gdyby nie w Polsce, to w jakim kraju Kamil chciałby mieszkać?",
+    a: ["Chorwacja", "Francja", "Anglia", "Niemcy"], correct: 0 },
+
+  { q: "Jak nazywa się ten pluszak?", img: "img/zjarus.jpg",
+    a: ["Zjaruś", "Bobby", "Marlay", "Zielarz"], correct: 0 },
+
+  { q: "Jaki jest ulubiony tasiemiec, który Kamil oglądał?",
+    a: ["One Piece", "Naruto", "Dragon Ball", "Attack on Titan"], correct: 0 },
+
+  { q: "Na jakiej dzielnicy mieszka Kamil?",
+    a: ["Rembertów", "Wesoła", "Ochota", "Bielany"], correct: 0 },
+
+  { q: "Jakiego koloru oczy ma Kamil?",
+    a: ["Czarne", "Brązowe", "Szare", "Niebieskie"], correct: 0 },
+
+  { q: "Czy Kamil kiedyś miał kota?",
+    a: ["Tak", "Nie"], correct: 0, keepOrder: true },
+
+  { q: "Czy Kamil miał kiedyś farbowane włosy?",
+    a: ["Tak", "Nie"], correct: 0, keepOrder: true },
+
+  { q: "Jakie jest ulubione zwierzę Kamila?",
+    a: ["Szop", "Małpa", "Ryba", "Pies"], correct: 0 },
+
+  { q: "Co Kamil by wybrał?",
+    a: ["Oceanarium", "Zoo"], correct: 0, keepOrder: true },
+
+  { q: "Co Kamil by wybrał?",
+    a: ["Herbata", "Kawa"], correct: 0, keepOrder: true },
+
+  { q: "Którego alkoholu Kamil nie trawi?",
+    a: ["Whisky", "Piwo", "Wódka", "Wino"], correct: 0 },
+
+  { q: "Jaka jest ulubiona nowa bajka Disneya Kamila?",
+    a: ["Między nami żywiołami", "Encanto", "Życzenie", "Vaiana 2"], correct: 0 },
+
+  { q: "Wysłałaś Kamilowi quiz z Percy'ego Jacksona. Kto wyszedł jego patronem?",
+    a: ["Atena", "Posejdon", "Apollo", "Hermes"], correct: 0 },
+
+  { q: "Ile tatuaży ma Kamil?",
+    a: ["3", "4", "5", "6"], correct: 0, keepOrder: true },
+
+  { q: "Jaka jest ulubiona książka Kamila?",
+    a: ["Mały Książę", "Hobbit", "Harry Potter i Kamień Filozoficzny", "Wiedźmin: Ostatnie życzenie"], correct: 0 },
+
+  { q: "Jaka jest ulubiona piosenka Kamila?",
+    a: ["Falling in Love with You", "Perfect", "Someone Like You", "All of Me"], correct: 0 },
+];
+
+/* ---------- USTAWIENIA ---------- */
+const LIFELINES = 3;            // ile kół ratunkowych 50:50
+const REVEAL_DELAY = 1700;      // ms napięcia przed pokazaniem wyniku
+const NEXT_DELAY = 2200;        // ms do następnego pytania
+
+/* Kwoty – dopasowują się same do liczby pytań, zawsze kończą się na 1 000 000 zł */
+const PRIZES = buildPrizes(QUESTIONS.length);
+const SAFE = [Math.round(QUESTIONS.length / 4) - 1, Math.round(QUESTIONS.length * 0.6) - 1]
+  .filter(i => i >= 0 && i < QUESTIONS.length - 1);
+
+function buildPrizes(n) {
+  const nice = [100,200,300,500,1000,1500,2000,3000,5000,7500,10000,15000,20000,25000,30000,40000,50000,
+                75000,100000,125000,150000,200000,250000,350000,500000,650000,800000];
+  const out = [];
+  for (let i = 0; i < n - 1; i++) {
+    const target = 500 * Math.pow(1000000 / 500, i / (n - 1));
+    let best = nice[0];
+    for (const v of nice) if (Math.abs(v - target) < Math.abs(best - target)) best = v;
+    if (out.length && best <= out[out.length - 1]) best = nice[nice.indexOf(out[out.length - 1]) + 1];
+    out.push(best);
+  }
+  out.push(1000000);
+  return out;
+}
+
+/* ---------- STAN GRY ---------- */
+let idx = 0, lifelinesUsed = [], usedThisQ = false, locked = false, walkArmed = false;
+const $ = id => document.getElementById(id);
+const fmt = n => n.toLocaleString("pl-PL") + " zł";
+const LETTERS = ["A", "B", "C", "D"];
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function show(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  $(id).classList.add("active");
+  window.scrollTo(0, 0);
+}
+
+/* ---------- START ---------- */
+$("rules").innerHTML =
+  `Przed Tobą <b>${QUESTIONS.length} pytań</b> o Kamila – ABCD oraz TAK/NIE.<br>
+   Masz <b>${LIFELINES} koła ratunkowe 50:50</b> (usuwają dwie błędne odpowiedzi, jedno na pytanie).<br>
+   Progi gwarantowane: <b>${SAFE.map(i => fmt(PRIZES[i])).join("</b> i <b>")}</b>.<br>
+   Jedna pomyłka i spadasz do ostatniego progu. Powodzenia!`;
+
+$("startBtn").onclick = startGame;
+$("againBtn").onclick = startGame;
+
+function startGame() {
+  idx = 0; lifelinesUsed = Array(LIFELINES).fill(false);
+  show("game");
+  renderLadder();
+  renderQuestion();
+}
+
+/* ---------- PYTANIE ---------- */
+function renderQuestion() {
+  const q = QUESTIONS[idx];
+  locked = false; usedThisQ = false; resetWalk();
+
+  $("qMeta").innerHTML = `Pytanie <b>${idx + 1}</b> z ${QUESTIONS.length} · gra o <b>${fmt(PRIZES[idx])}</b>`;
+  $("qText").textContent = q.q;
+
+  // zdjęcie
+  const wrap = $("qImgWrap");
+  wrap.innerHTML = "";
+  if (q.img) {
+    const img = new Image();
+    img.className = "q-img"; img.alt = "Zdjęcie do pytania"; img.src = q.img;
+    img.onerror = () => {
+      wrap.innerHTML = `<div class="q-img-missing"><span class="emoji">🧸</span>Tu pojawi się zdjęcie<br><small>(wrzuć plik <b>${q.img}</b> do repozytorium)</small></div>`;
+    };
+    wrap.appendChild(img);
+  }
+
+  // odpowiedzi
+  const order = (q.a.length === 4 && !q.keepOrder) ? shuffle([0, 1, 2, 3]) : q.a.map((_, i) => i);
+  const box = $("answers");
+  box.className = "answers" + (q.a.length === 2 ? " two" : "");
+  box.innerHTML = "";
+  order.forEach((orig, pos) => {
+    const b = document.createElement("button");
+    b.className = "answer hex";
+    b.dataset.orig = orig;
+    b.innerHTML = `<span class="answer-inner hex"><span class="letter">${LETTERS[pos]}:</span><span>${q.a[orig]}</span></span>`;
+    b.onclick = () => choose(b);
+    box.appendChild(b);
+  });
+
+  renderLifelines();
+  renderLadder();
+}
+
+/* ---------- KOŁA RATUNKOWE ---------- */
+function renderLifelines() {
+  const q = QUESTIONS[idx];
+  const box = $("lifelines");
+  box.innerHTML = "";
+  lifelinesUsed.forEach((used, i) => {
+    const b = document.createElement("button");
+    b.className = "lifeline" + (used ? " used" : "");
+    b.textContent = "50:50";
+    b.title = q.a.length < 4 ? "Przy pytaniu z dwiema odpowiedziami 50:50 nie działa" : "Usuń dwie błędne odpowiedzi";
+    b.disabled = used || usedThisQ || locked || q.a.length < 4;
+    b.onclick = () => fiftyFifty(i);
+    box.appendChild(b);
+  });
+}
+
+function fiftyFifty(i) {
+  const q = QUESTIONS[idx];
+  if (locked || usedThisQ || lifelinesUsed[i] || q.a.length < 4) return;
+  const wrong = [...document.querySelectorAll(".answer")].filter(b => +b.dataset.orig !== q.correct);
+  shuffle(wrong).slice(0, 2).forEach(b => { b.classList.add("hidden"); b.disabled = true; });
+  lifelinesUsed[i] = true; usedThisQ = true;
+  renderLifelines();
+}
+
+/* ---------- WYBÓR ODPOWIEDZI ---------- */
+function choose(btn) {
+  if (locked) return;
+  locked = true; resetWalk();
+  const q = QUESTIONS[idx];
+  const buttons = [...document.querySelectorAll(".answer")];
+  buttons.forEach(b => b.disabled = true);
+  btn.classList.add("selected");
+  renderLifelines();
+
+  setTimeout(() => {
+    const good = buttons.find(b => +b.dataset.orig === q.correct);
+    const isRight = btn === good;
+    btn.classList.remove("selected");
+    good.classList.add("correct");
+    if (!isRight) btn.classList.add("wrong");
+
+    setTimeout(() => {
+      if (!isRight) return endGame("lose");
+      idx++;
+      if (idx === QUESTIONS.length) endGame("win");
+      else renderQuestion();
+    }, NEXT_DELAY);
+  }, REVEAL_DELAY);
+}
+
+/* ---------- REZYGNACJA ---------- */
+$("walkBtn").onclick = () => {
+  if (locked) return;
+  if (!walkArmed) {
+    walkArmed = true;
+    $("walkBtn").textContent = `Na pewno? Zabierasz ${fmt(idx ? PRIZES[idx - 1] : 0)}`;
+    return;
+  }
+  endGame("walk");
+};
+function resetWalk() { walkArmed = false; $("walkBtn").textContent = "Rezygnuję"; }
+
+/* ---------- DRABINKA ---------- */
+function renderLadder() {
+  $("ladderList").innerHTML = PRIZES.map((p, i) => {
+    const cls = [SAFE.includes(i) ? "safe" : "", i === idx ? "current" : "", i < idx ? "done" : ""].join(" ");
+    return `<li class="${cls}"><span class="n">${i + 1}</span><span>${fmt(p)}</span></li>`;
+  }).reverse().join("");
+}
+$("ladderToggle").onclick = () => $("ladder").classList.toggle("open");
+$("ladderClose").onclick = () => $("ladder").classList.remove("open");
+
+/* ---------- KONIEC ---------- */
+function endGame(type) {
+  $("ladder").classList.remove("open");
+  let won, correctCount = idx;
+  if (type === "win") { won = 1000000; correctCount = QUESTIONS.length; }
+  else if (type === "walk") won = idx ? PRIZES[idx - 1] : 0;
+  else { const s = SAFE.filter(i => i < idx); won = s.length ? PRIZES[Math.max(...s)] : 0; }
+
+  const ratio = correctCount / QUESTIONS.length;
+  let msg;
+  if (type === "win") msg = "Znasz Kamila lepiej niż on sam siebie! 🏆";
+  else if (ratio >= 0.75) msg = "Prawie perfekcyjnie – jesteś w ścisłej czołówce osób, które znają Kamila najlepiej!";
+  else if (ratio >= 0.5) msg = "Całkiem nieźle! Ale kilka rzeczy o Kamilu jeszcze Cię zaskoczy.";
+  else if (ratio >= 0.25) msg = "Hmm… Czas na dłuższą rozmowę z Kamilem przy herbacie ☕";
+  else msg = "Ups! Wygląda na to, że dopiero się poznajecie 😅";
+
+  $("endTitle").innerHTML = type === "win" ? "Jesteś <em>MILIONEREM!</em>" :
+                            type === "walk" ? "Zabierasz pieniądze!" : "Niestety, zła odpowiedź!";
+  $("endPrize").textContent = fmt(won);
+  $("endMsg").textContent = msg;
+  $("endScore").textContent = `Poprawne odpowiedzi: ${correctCount} / ${QUESTIONS.length}`;
+  show("end");
+  if (type === "win") confetti();
+}
+
+function confetti() {
+  const colors = ["#f5c542", "#22c55e", "#3b82f6", "#ef4444", "#ffffff"];
+  for (let i = 0; i < 120; i++) {
+    const c = document.createElement("div");
+    c.className = "confetti";
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.background = colors[i % colors.length];
+    c.style.animationDuration = 2.5 + Math.random() * 2.5 + "s";
+    c.style.animationDelay = Math.random() * 1.5 + "s";
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 7000);
+  }
+}
+</script>
+</body>
+</html>
