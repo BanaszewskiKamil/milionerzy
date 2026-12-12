@@ -1,5 +1,7 @@
 # Jak dobrze znasz Kamila? 🏆
 
+👉 **[Zagraj tutaj: banaszewskikamil.github.io/milionerzy](https://banaszewskikamil.github.io/milionerzy/)**
+
 Quiz w stylu „Milionerów”: pytania ABCD i TAK/NIE w losowej kolejności, 3 koła ratunkowe 50:50, 1 punkt za każdą dobrą odpowiedź. Zła odpowiedź nie kończy gry.
 
 ## Jak wrzucić na GitHub Pages
