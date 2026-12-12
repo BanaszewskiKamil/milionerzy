@@ -350,3 +350,15 @@ _Każda odpowiedź jest dobra._
 
 _Komunikat po dobrej odpowiedzi: Tak też myślałem 😏_
 
+## Cennik wybaczeń
+
+Pokazuje się na końcu, gdy ktoś zdobędzie mniej niż 50% punktów. Edytujesz go na dole pliku `pytania.js`.
+
+| Wybaczenie | Cena |
+|---|---|
+| Zwykłe wybaczenie | zapraszasz na kebab 🌯 |
+| Wybacz i zapomnij | list z przeprosinami napisany ręcznie ✍️ |
+| Nie blokuj | herbata zrobiona przez Ciebie i podana z uśmiechem 🍵 |
+| Odblokuj | buziak w policzek + czekolada + „już nigdy” (do następnego razu) 🍫 |
+| Nie patrz na mnie z pogardą | szop pracz 🦝 |
+| Całkowite przebaczenie | 5 000 zł + wycieczka do Chorwacji na min. 7 dni all excuse me 🏖️ |

@@ -177,6 +177,35 @@
 
   .chip.score { cursor: default; border-color: var(--gold); }
   .chip.score b { color: var(--gold); }
+  /* cennik wybaczeń */
+  .cennik { display: none; width: 100%; max-width: 520px; position: relative;
+    background: linear-gradient(180deg, #fffaf0, #f6ead0); color: #2b1d0e;
+    border-radius: 18px; padding: 26px 22px 20px; text-align: left;
+    box-shadow: 0 0 0 3px var(--gold), 0 0 0 7px rgba(245,197,66,.25), 0 18px 50px rgba(0,0,0,.55);
+    transform: rotate(-1deg); animation: cennikIn .6s cubic-bezier(.2,1.4,.4,1) both; }
+  .cennik.show { display: block; }
+  @keyframes cennikIn { from { opacity: 0; transform: rotate(-6deg) scale(.85); } }
+  .cennik::before { content: "WYCENA"; position: absolute; top: 14px; right: -10px;
+    background: var(--red); color: #fff; font-size: 11px; font-weight: 800; letter-spacing: 2px;
+    padding: 4px 14px; transform: rotate(12deg); border-radius: 4px; box-shadow: 0 3px 10px rgba(0,0,0,.3); }
+  .cennik h2 { font-family: Georgia, "Times New Roman", serif; font-size: 28px; text-align: center;
+    color: #7a4b00; letter-spacing: .5px; }
+  .cennik .lead { text-align: center; font-size: 14px; color: #6b5536; margin: 6px 0 16px; line-height: 1.45; }
+  .cennik .divider { height: 0; border-top: 2px dashed #c9a96a; margin: 0 0 6px; }
+  .cennik .row { display: flex; align-items: baseline; gap: 8px; padding: 10px 0; border-bottom: 1px dotted #d9c29a; }
+  .cennik .row:last-of-type { border-bottom: none; }
+  .cennik .item { font-weight: 700; flex: 0 0 auto; max-width: 45%; }
+  .cennik .dots { flex: 1; border-bottom: 2px dotted #b8955a; transform: translateY(-4px); min-width: 16px; }
+  .cennik .price { flex: 0 1 50%; text-align: right; color: #8a3b00; font-weight: 600; font-size: 15px; line-height: 1.35; }
+  .cennik .row.top { background: linear-gradient(90deg, rgba(245,197,66,.25), rgba(245,197,66,.05));
+    margin: 4px -10px 0; padding: 12px 10px; border-radius: 10px; border: none; }
+  .cennik .row.top .item { color: #7a4b00; }
+  .cennik .foot { margin-top: 14px; text-align: center; font-size: 12px; color: #8b7350; font-style: italic; }
+  @media (max-width: 480px) {
+    .cennik .row { flex-direction: column; gap: 2px; }
+    .cennik .item, .cennik .price { max-width: none; text-align: left; flex: none; }
+    .cennik .dots { display: none; }
+  }
   .mistakes { max-width: 520px; width: 100%; text-align: left; display: flex; flex-direction: column; gap: 10px; }
   .mistakes h3 { color: var(--muted); font-size: 15px; text-align: center; }
   .mistake { background: rgba(6,18,58,.7); border: 1px solid rgba(127,156,220,.35); border-radius: 12px; padding: 10px 14px; font-size: 14px; line-height: 1.5; }
@@ -242,11 +271,12 @@
   <div class="prize-big" id="endPrize"></div>
   <p class="end-msg" id="endMsg"></p>
   <p class="end-score" id="endScore"></p>
+  <div class="cennik" id="cennik"></div>
   <div class="mistakes" id="mistakes"></div>
   <button class="btn" id="againBtn">Zagraj ponownie</button>
 </section>
 
-<script src="pytania.js?v=4"></script>
+<script src="pytania.js?v=5"></script>
 <script>
 /* Pytania są w pliku pytania.js (czytelna lista: PYTANIA.md).
    Pole correct może być tekstem poprawnej odpowiedzi albo jej numerem. */
@@ -415,6 +445,16 @@ function endGame() {
         `<div class="mistake"><div class="mq">${r.q.q}</div>
          <div><span class="bad">✗ ${r.chosen}</span> · <span class="ok">✓ ${r.q.a[r.q.correct]}</span></div></div>`).join("")
     : "";
+  const cen = $("cennik");
+  if (ratio < 0.5 && typeof CENNIK !== "undefined" && CENNIK.length) {
+    cen.innerHTML = `<h2>Cennik wybaczeń</h2>
+      <p class="lead">Mniej niż połowa punktów?! Kamil może Ci wybaczyć…<br>ale to kosztuje. Wybierz pakiet:</p>
+      <div class="divider"></div>` +
+      CENNIK.map(([item, price], i) =>
+        `<div class="row${i === CENNIK.length - 1 ? " top" : ""}"><span class="item">${item}</span><span class="dots"></span><span class="price">${price}</span></div>`).join("") +
+      `<p class="foot">Płatność z góry. Reklamacji nie uwzględnia się. Kebab tylko na grubym.</p>`;
+    cen.classList.add("show");
+  } else { cen.classList.remove("show"); cen.innerHTML = ""; }
   show("end");
   if (ratio === 1) confetti();
 }
