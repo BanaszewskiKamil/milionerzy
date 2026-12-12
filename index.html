@@ -183,6 +183,10 @@
   .mistake .bad { color: #f87171; }
   .mistake .ok { color: #4ade80; }
 
+  .quip { min-height: 0; text-align: center; font-size: 18px; font-weight: 700; color: var(--gold);
+          opacity: 0; transform: translateY(8px); transition: opacity .3s, transform .3s; }
+  .quip.show { opacity: 1; transform: none; }
+
   /* ---------- TELEFON ---------- */
   @media (max-width: 820px) {
     #game.active { grid-template-columns: 1fr; padding: 14px 12px 24px; }
@@ -224,6 +228,7 @@
       <div class="q-img-wrap" id="qImgWrap"></div>
       <div class="question hex"><div class="question-inner hex" id="qText"></div></div>
       <div class="answers" id="answers"></div>
+      <div class="quip" id="quip"></div>
     </div>
   </div>
 
@@ -246,6 +251,7 @@
    a        – odpowiedzi (2 albo 4)
    correct  – numer poprawnej odpowiedzi w tablicy a (liczone od 0!)
    img      – (opcjonalnie) ścieżka do zdjęcia, np. "img/zjarus.jpg"
+   wrongMsg – (opcjonalnie) śmieszny komunikat pokazywany po złej odpowiedzi
    Kolejność pytań i odpowiedzi jest losowana przy każdej grze,
    więc w kodzie poprawna może zawsze stać na pierwszym miejscu.
    ========================================================= */
@@ -306,7 +312,73 @@ const QUESTIONS = [
 
   { q: "Jaka jest ulubiona piosenka Kamila?",
     a: ["Falling in Love with You", "Perfect", "Someone Like You", "All of Me"], correct: 0 },
+
+  /* ---------- nowe pytania ---------- */
+  { q: "Co Kamil zrobiłby z milionem złotych?",
+    a: ["Kupiłby szopa na własność", "Zbudowałby basen olimpijski", "Kupiłby zapas herbaty na 100 lat", "Kupiłby serwerownię"], correct: 0 },
+
+  { q: "Które auto wybrałby Kamil?",
+    a: ["Chevrolet Camaro", "Ford Mustang", "Dodge Challenger", "Nissan Skyline GT-R"], correct: 0 },
+
+  { q: "Jaki jest najgorszy tekst na podryw, jakiego użyłby Kamil?",
+    a: ["„Jesteś jak moja sunia, nie mogę przestać o Tobie myśleć”", "„Czy umiesz pływać? Bo ja jestem ratownikiem”", "„Masz Wi-Fi? Bo czuję połączenie”", "„Słuchaj, jestem ratownikiem, masz mokro? Zadzwoń 601 100 100”"], correct: 0 },
+
+  { q: "Gdyby Kamil był zwierzęciem, to jakim?",
+    a: ["Szopem", "Leniwcem", "Delfinem", "Chomikiem w kołowrotku"], correct: 0 },
+
+  { q: "Czy Kamil śpiewa pod prysznicem?",
+    a: ["Nie", "Tak"], correct: 0,
+    wrongMsg: "Pod prysznicem? Przecież każdy wie, że Kamil ma wannę! 🛁" },
+
+  { q: "Czy Kamil kiedyś zasnął na zajęciach?",
+    a: ["Tak", "Nie"], correct: 0 },
+
+  { q: "Co Kamil najczęściej krzyczy na basenie?",
+    a: ["„Zejdź z murka!”", "„Nie biegamy!”", "„Głowa nad wodą!”", "„Czepek!”"], correct: 0 },
+
+  { q: "Co Kamil zrobi, gdy dziecko na lekcji pływania boi się wody?",
+    a: ["Powie, że lepiej, żeby bało się jego niż wody", "Wskoczy pierwszy, żeby pokazać", "Przekupi je naklejką", "Da makaron i powie „dasz radę”"], correct: 0 },
+
+  { q: "Jakie emoji Kamil wysyła najczęściej?",
+    a: ["☺️", "🥰", "🤗", "😁"], correct: 0 },
+
+  { q: "Gdyby Kamil był kobietą na 1 dzień, czego obawiałby się najbardziej?",
+    a: ["Tworzenia niepotrzebnej gównoburzy", "Braku ptaszka", "Okresu", "Noszenia stanika z miseczką A albo bycia płaską"], correct: 0 },
+
+  { q: "Jaką rolę miałby Kamil w horrorze?",
+    a: ["To on okazuje się mordercą", "Ten, co ginie pierwszy", "Ten, co przeżywa", "Ten, co mówi „rozdzielmy się”"], correct: 0 },
+
+  { q: "Czy Kamil kiedyś przegrał w grze z dzieckiem?",
+    a: ["Tak", "Nie"], correct: 0 },
+
+  { q: "Czy Kamil kiedyś udawał chorobę, żeby gdzieś nie iść?",
+    a: ["Tak", "Nie"], correct: 0 },
+
+  { q: "Co Kamil zrobiłby, gdyby gęś ukradła mu kanapkę?",
+    a: ["Gonił ją przez cały park", "Negocjował", "Oddał jej też picie ze strachu", "Napisał skargę do ratusza"], correct: 0 },
+
+  { q: "Gdyby Kamil był kotem, co zrzucałby ze stołu?",
+    a: ["Wszystko, patrząc Ci w oczy", "Szklanki", "Długopisy", "Twój telefon"], correct: 0 },
+
+  { q: "Czy Kamil kiedyś przegrał kłótnię z drzwiami „pchać/ciągnąć”?",
+    a: ["Tak", "Nie"], correct: 0 },
+
+  { q: "Czy Kamil kiedyś śmiał się z własnego żartu, zanim go skończył?",
+    a: ["Tak", "Nie"], correct: 0 },
+
+  { q: "Ile spółgłosek jest w nazwisku „Banasiewicz-Banaszewski”?",
+    a: ["13", "11", "12", "14"], correct: 0 },
+
+  { q: "Kto jest ulubionym aktorem Kamila?",
+    a: ["Adam Sandler", "Jim Carrey", "Ryan Reynolds", "Kevin Hart"], correct: 0 },
+
+  { q: "Który film z Adamem Sandlerem Kamil obejrzałby po raz dziesiąty?",
+    a: ["50 pierwszych randek", "Duże dzieci", "Klik: I robisz, co chcesz", "Happy Gilmore"], correct: 0 },
+
+  { q: "Kto jest ulubionym bohaterem Marvela Kamila?",
+    a: ["Deadpool", "Spider-Man", "Iron Man", "Thor"], correct: 0 },
 ];
+
 
 /* ---------- USTAWIENIA ---------- */
 const LIFELINES = 3;            // ile kół ratunkowych 50:50
@@ -355,6 +427,7 @@ function renderQuestion() {
   $("qMeta").innerHTML = `Pytanie <b>${idx + 1}</b> z ${deck.length}`;
   $("score").innerHTML = `⭐ <b>${points}</b> pkt`;
   $("qText").textContent = q.q;
+  $("quip").classList.remove("show"); $("quip").textContent = "";
 
   // zdjęcie
   const wrap = $("qImgWrap");
@@ -427,6 +500,8 @@ function choose(btn) {
     good.classList.add("correct");
     if (!isRight) btn.classList.add("wrong");
     if (isRight) points++;
+    const quip = !isRight && q.wrongMsg;
+    if (quip) { $("quip").textContent = q.wrongMsg; $("quip").classList.add("show"); }
     results[idx] = { q, ok: isRight, chosen: q.a[+btn.dataset.orig] };
     $("score").innerHTML = `⭐ <b>${points}</b> pkt`;
 
@@ -434,7 +509,7 @@ function choose(btn) {
       idx++;
       if (idx === deck.length) endGame();
       else renderQuestion();
-    }, NEXT_DELAY);
+    }, quip ? NEXT_DELAY + 2000 : NEXT_DELAY);
   }, REVEAL_DELAY);
 }
 
