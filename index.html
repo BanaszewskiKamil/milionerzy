@@ -2,6 +2,7 @@
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Jak dobrze znasz Kamila? – Quiz</title>
 <style>
@@ -355,7 +356,19 @@
   <button class="btn" id="againBtn">Zagraj ponownie</button>
 </section>
 
-<script src="pytania.js?v=7"></script>
+<script>
+/* Automatyczne odświeżanie: jeśli na GitHubie jest nowsza wersja niż ta w pamięci przeglądarki, przeładuj. */
+const APP_VERSION = "8";
+fetch("version.json?t=" + Date.now(), { cache: "no-store" }).then(r => r.json()).then(d => {
+  try {
+    if (d.v !== APP_VERSION && !sessionStorage.getItem("reload-" + d.v)) {
+      sessionStorage.setItem("reload-" + d.v, "1");
+      location.replace(location.pathname + "?v=" + d.v);
+    }
+  } catch (e) {}
+}).catch(() => {});
+</script>
+<script src="pytania.js?v=8"></script>
 <script>
 /* Pytania są w pliku pytania.js (czytelna lista: PYTANIA.md).
    Pole correct może być tekstem poprawnej odpowiedzi albo jej numerem. */
