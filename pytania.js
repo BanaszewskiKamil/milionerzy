@@ -8,6 +8,8 @@
      wrongMsg – (opcjonalnie) śmieszny komunikat po złej odpowiedzi
      rightMsg – (opcjonalnie) komunikat po dobrej odpowiedzi
      correct: "*" – każda odpowiedź jest dobra
+     runaway  – (opcjonalnie) odpowiedź, której przycisk ucieka przed
+                kursorem / palcem, np. runaway: "Nie"
      final: true – pytanie z bloku finałowego: zawsze na końcu,
                    dokładnie w kolejności z tego pliku
    Kolejność pytań i odpowiedzi jest losowana w grze.
@@ -189,8 +191,9 @@ const QUESTIONS = [
 
   { final: true,
     q: "Ankieta: Jak rozpoznać alkoholika? Udzielenie 3 odpowiedzi twierdzących oznacza, że masz problem z alkoholem. Jesteś gotowa?",
-    a: ["Tak"],
+    a: ["Tak", "Nie"],
     correct: "Tak",
+    runaway: "Nie",
     rightMsg: "To była pierwsza odpowiedź twierdząca 😏" },
 
   { final: true,

@@ -291,6 +291,9 @@ Te pytania są zawsze na końcu, jedno po drugim, w tej kolejności.
 ### 43. Ankieta: Jak rozpoznać alkoholika? Udzielenie 3 odpowiedzi twierdzących oznacza, że masz problem z alkoholem. Jesteś gotowa?
 
 - ✅ **Tak**
+- Nie
+
+_Przycisk „Nie” ucieka przed kursorem i palcem._
 
 _Komunikat po dobrej odpowiedzi: To była pierwsza odpowiedź twierdząca 😏_
 

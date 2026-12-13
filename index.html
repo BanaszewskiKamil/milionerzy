@@ -229,6 +229,7 @@
   .answer:hover:not(:disabled) { transform: scale(1.02); background: var(--gold); }
   .answer:disabled { cursor: default; }
   .answer.hidden { visibility: hidden; }
+  .answer.runaway { position: fixed; z-index: 40; margin: 0; transition: left .22s ease-out, top .22s ease-out; touch-action: none; }
 
   .answer.selected { background: #ffd28a; }
   .answer.selected .answer-inner { background: linear-gradient(180deg, #fbbf24, var(--orange) 60%, #b45309); color: #1a1000; }
@@ -354,7 +355,7 @@
   <button class="btn" id="againBtn">Zagraj ponownie</button>
 </section>
 
-<script src="pytania.js?v=6"></script>
+<script src="pytania.js?v=7"></script>
 <script>
 /* Pytania są w pliku pytania.js (czytelna lista: PYTANIA.md).
    Pole correct może być tekstem poprawnej odpowiedzi albo jej numerem. */
@@ -476,6 +477,8 @@ const LINES = {
   right: ["Brawo! To poprawna odpowiedź! 🎉", "Dokładnie tak!", "Kamil byłby dumny!", "Pięknie! Punkt dla Ciebie.", "Znasz go jak własną kieszeń!"],
   wrong: ["Niestety… to nie jest dobra odpowiedź.", "Auć. Kamil to zapamięta. 😬", "Pudło! Trudno, lecimy dalej.", "Ojej… dobra, nikt nie widział.", "Nie tym razem!"],
   fifty: ["Komputer, proszę zabrać dwie błędne odpowiedzi!"],
+  dodge: ["Hehe, nie tak łatwo! 😏", "Ta odpowiedź jest chwilowo niedostępna.", "Uciekła! Spróbuj „Tak” 😄",
+          "Ojej, przycisk się wstydzi.", "Za wolno! 🏃", "Ten przycisk chyba Cię nie lubi."],
 };
 
 /* iskierki w tle */
@@ -534,6 +537,7 @@ function renderQuestion() {
     wrap.appendChild(img);
   }
 
+  document.querySelectorAll("body > .runaway").forEach(x => x.remove());
   // odpowiedzi – zawsze losowa kolejność
   const order = shuffle(q.a.map((_, i) => i));
   const box = $("answers");
@@ -546,9 +550,43 @@ function renderQuestion() {
     b.innerHTML = `<span class="answer-inner hex"><span class="letter">${LETTERS[pos]}:</span><span>${q.a[orig]}</span></span>`;
     b.onclick = () => choose(b);
     box.appendChild(b);
+    if (q.runaway && q.a[orig] === q.runaway) setupRunaway(b);
   });
 
   renderLifelines();
+}
+
+/* ---------- UCIEKAJĄCY PRZYCISK ---------- */
+function setupRunaway(b) {
+  let dodges = 0;
+  const flee = e => {
+    if (e) { e.preventDefault(); e.stopPropagation(); }
+    if (locked) return;
+    const r = b.getBoundingClientRect();
+    if (!b.classList.contains("runaway")) {
+      b.style.width = r.width + "px"; b.style.height = r.height + "px";
+      b.style.left = r.left + "px"; b.style.top = r.top + "px";
+      b.classList.add("runaway");
+      document.body.appendChild(b);
+      void b.offsetWidth;
+    }
+    const W = innerWidth, H = innerHeight, w = r.width, h = r.height;
+    const avoid = [...document.querySelectorAll("#answers .answer, .question, #hostGame")].map(x => x.getBoundingClientRect());
+    let x, y, tries = 0;
+    do {
+      x = 8 + Math.random() * Math.max(1, W - w - 16);
+      y = 8 + Math.random() * Math.max(1, H - h - 16);
+      tries++;
+    } while (tries < 40 && (
+      avoid.some(a => !(x + w < a.left - 8 || x > a.right + 8 || y + h < a.top - 8 || y > a.bottom + 8)) ||
+      Math.hypot(x - r.left, y - r.top) < Math.min(160, W / 3)));
+    b.style.left = x + "px"; b.style.top = y + "px";
+    if (dodges++ % 2 === 0) say("hostGame", pick("dodge", LINES.dodge));
+  };
+  b.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") flee(); });
+  b.addEventListener("pointerdown", flee);
+  b.addEventListener("touchstart", flee, { passive: false });
+  b.onclick = flee;
 }
 
 /* ---------- KOŁA RATUNKOWE ---------- */
@@ -584,6 +622,7 @@ function choose(btn) {
   const q = deck[idx];
   const buttons = [...document.querySelectorAll(".answer")];
   buttons.forEach(b => b.disabled = true);
+  document.querySelectorAll("body > .runaway").forEach(x => x.remove());
   btn.classList.add("selected");
   say("hostGame", pick("lock", LINES.lock));
   renderLifelines();
